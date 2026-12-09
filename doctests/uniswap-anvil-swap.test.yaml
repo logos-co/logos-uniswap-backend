@@ -423,13 +423,19 @@ sections:
       - title: "The prompt names both legs, and who asked"
         run: |
           python3 -c '
-          import json
+          import json, re
           for line in open("watch.jsonl"):
               d = json.loads(line)
-              if d.get("event") == "prompt": print(d["data"]["arg1"])'
+              if d.get("event") == "prompt":
+                  print(d["data"]["arg1"])
+                  m = re.search(r"Requested by: (?:[^(\n]* \()?(\w+)\)?$", d["data"]["arg1"], re.M)
+                  print("REQUESTER:", m.group(1) if m else "none")'
         code_block: "# the watcher's terminal"
         expect_contains:
-          - "Requested by: tx_sender_module"
+          # The runtime shows the requester after its installed name when it has one
+          # ("EVM Transaction Sender (tx_sender_module)") and by its name alone when it
+          # doesn't; REQUESTER is the module name either way.
+          - "REQUESTER: tx_sender_module"
           - "Swap 1000 TKN for at least 0.0994005994005994 ETH on Uniswap, via host [asked by uniswap_backend]"
           - "2 item(s) to sign:"
           - "Selector: 0x095ea7b3"
